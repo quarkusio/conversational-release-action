@@ -29,7 +29,8 @@ public class PublishCLI implements StepHandler {
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
             ReleaseStatus releaseStatus, GHIssue issue, UpdatedIssueBody updatedIssueBody)
             throws IOException, InterruptedException {
-        return StepResult.of(processes.execute(List.of("./publish-cli.sh", ScriptOptions.maintenance(releaseInformation))));
+        return StepResult.of(
+                processes.execute(List.of("./publish-cli.sh", ScriptOptions.maintenance(releaseInformation), "release")));
     }
 
 }
