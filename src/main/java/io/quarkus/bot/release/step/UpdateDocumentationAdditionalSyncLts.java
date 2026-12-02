@@ -16,6 +16,7 @@ import io.quarkus.bot.release.ReleaseInformation;
 import io.quarkus.bot.release.ReleaseStatus;
 import io.quarkus.bot.release.util.Branches;
 import io.quarkus.bot.release.util.Processes;
+import io.quarkus.bot.release.util.ScriptOptions;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
 
 @Singleton
@@ -29,7 +30,8 @@ public class UpdateDocumentationAdditionalSyncLts implements StepHandler {
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
             ReleaseStatus releaseStatus, GHIssue issue, UpdatedIssueBody updatedIssueBody)
             throws IOException, InterruptedException {
-        return StepResult.of(processes.execute(List.of("./update-docs.sh", releaseInformation.getBranch())));
+        return StepResult.of(processes.execute(
+                List.of("./update-docs.sh", ScriptOptions.maintenance(releaseInformation), releaseInformation.getBranch())));
     }
 
     @Override
