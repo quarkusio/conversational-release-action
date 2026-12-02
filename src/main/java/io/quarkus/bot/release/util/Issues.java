@@ -122,7 +122,7 @@ public final class Issues {
         }
 
         return new ReleaseInformation(null, branch, originBranch, qualifier, emergency, emergencyReleaseCoreBranch,
-                emergencyReleasePlatformBranch, false, false);
+                emergencyReleasePlatformBranch, false);
     }
 
     public ReleaseInformation extractReleaseInformation(UpdatedIssueBody updatedIssueBody) {

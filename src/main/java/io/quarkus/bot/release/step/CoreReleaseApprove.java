@@ -1,6 +1,7 @@
 package io.quarkus.bot.release.step;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -18,6 +19,7 @@ import io.quarkus.bot.release.util.Admonitions;
 import io.quarkus.bot.release.util.Branches;
 import io.quarkus.bot.release.util.Command;
 import io.quarkus.bot.release.util.Jdks;
+import io.quarkus.bot.release.util.Maintenance;
 import io.quarkus.bot.release.util.Outputs;
 import io.quarkus.bot.release.util.Progress;
 import io.quarkus.bot.release.util.Repositories;
@@ -30,6 +32,9 @@ public class CoreReleaseApprove implements StepHandler {
 
     @Inject
     Jdks jdks;
+
+    @Inject
+    Maintenance maintenance;
 
     @Override
     public boolean shouldPause(Context context, Commands commands, GitHub quarkusBotGitHub,
@@ -52,9 +57,7 @@ public class CoreReleaseApprove implements StepHandler {
         if (Branches.isLts(releaseInformation.getBranch())) {
             comment.append("- This is a `LTS` release.\n");
         }
-        if (releaseInformation.isMaintenance()) {
-            comment.append("- This is a `maintenance` release.\n");
-        }
+        appendMaintenanceStatus(comment, quarkusBotGitHub, releaseInformation);
         if (releaseInformation.isEmergency()) {
             comment.append("- This is an `emergency` release:\n");
 
@@ -176,5 +179,36 @@ public class CoreReleaseApprove implements StepHandler {
         return "Failure at this stage usually means that something is wrong with this version.\n"
                 + "It might be a code issue or a javadoc issue.\n\n"
                 + "If so, you don't have much choice as close this release, adjust the code and start a whole new release.";
+    }
+
+    /**
+     * The maintenance status is not defined once and for all: it is resolved by each step depending on it when the step is
+     * executed (see {@link Maintenance}). We present the current status here, for information.
+     */
+    private void appendMaintenanceStatus(StringBuilder comment, GitHub quarkusBotGitHub,
+            ReleaseInformation releaseInformation) {
+        if (!releaseInformation.isFinal()) {
+            // the steps depending on the maintenance status don't do anything specific for preview releases
+            return;
+        }
+
+        boolean isMaintenance;
+        try {
+            isMaintenance = maintenance.isMaintenance(quarkusBotGitHub, releaseInformation);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Unable to resolve the maintenance status", e);
+        }
+
+        if (isMaintenance) {
+            comment.append("- As of now, this is a `maintenance` release: a newer branch has already been released, "
+                    + "so this release won't be marked as the latest release and won't update the default versions "
+                    + "(quickstarts and documentation `main` branches, JBang catalog, CLI packages).\n");
+        } else {
+            comment.append("- As of now, this is **not** a `maintenance` release: this release will be marked as the latest "
+                    + "release and will update the default versions "
+                    + "(quickstarts and documentation `main` branches, JBang catalog, CLI packages).\n");
+            comment.append("  - This will be checked again by each step that depends on it: if a newer branch gets released "
+                    + "before this release is completed, the remaining steps will handle it as a `maintenance` release.\n");
+        }
     }
 }

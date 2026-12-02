@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 import org.apache.maven.artifact.versioning.ComparableVersion;
@@ -29,6 +30,7 @@ import io.quarkus.bot.release.ReleaseStatus;
 import io.quarkus.bot.release.util.Admonitions;
 import io.quarkus.bot.release.util.Branches;
 import io.quarkus.bot.release.util.Labels;
+import io.quarkus.bot.release.util.Maintenance;
 import io.quarkus.bot.release.util.Repositories;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
 import io.quarkus.bot.release.util.Versions;
@@ -38,6 +40,9 @@ import io.quarkus.bot.release.util.Versions;
 public class AnnounceRelease implements StepHandler {
 
     private static final Logger LOG = Logger.getLogger(AnnounceRelease.class);
+
+    @Inject
+    Maintenance maintenance;
 
     @Override
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
@@ -72,7 +77,7 @@ public class AnnounceRelease implements StepHandler {
                     + "-released";
 
             comment.append("Then it is time to announce the release:\n\n");
-            if (!releaseInformation.isMaintenance()) {
+            if (!maintenance.isMaintenance(quarkusBotGitHub, releaseInformation)) {
                 comment.append(
                         "* Update the versions of the website in [`_data/versions.yaml`](https://github.com/quarkusio/quarkusio.github.io/blob/main/_data/versions.yaml):\n");
                 comment.append("  * Update `version:` to `").append(releaseInformation.getVersion()).append("`\n");
