@@ -16,6 +16,7 @@ import io.quarkus.bot.release.ReleaseInformation;
 import io.quarkus.bot.release.ReleaseStatus;
 import io.quarkus.bot.release.util.Branches;
 import io.quarkus.bot.release.util.Processes;
+import io.quarkus.bot.release.util.ScriptOptions;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
 
 @Singleton
@@ -43,19 +44,23 @@ public class UpdateQuickstarts implements StepHandler {
                 }
 
                 return StepResult.of(
-                        processes.execute(List.of("./update-quickstarts.sh", releaseInformation.getBranch(), originBranch)));
+                        processes.execute(List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                                releaseInformation.getBranch(), originBranch)));
             } else {
                 return StepResult.of(processes.execute(
-                        List.of("./update-quickstarts.sh", releaseInformation.getBranch(), releaseInformation.getBranch())));
+                        List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                                releaseInformation.getBranch(), releaseInformation.getBranch())));
             }
         } else if (releaseInformation.isFinal()) {
             if (releaseInformation.isFirstFinal()) {
                 return StepResult.of(
-                        processes.execute(List.of("./update-quickstarts.sh", Branches.MAIN, releaseInformation.getBranch())));
+                        processes.execute(List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                                Branches.MAIN, releaseInformation.getBranch())));
             } else {
                 String branch = releaseInformation.isMaintenance() ? releaseInformation.getBranch() : Branches.MAIN;
 
-                return StepResult.of(processes.execute(List.of("./update-quickstarts.sh", branch, branch)));
+                return StepResult.of(processes.execute(
+                        List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation), branch, branch)));
             }
         }
 
