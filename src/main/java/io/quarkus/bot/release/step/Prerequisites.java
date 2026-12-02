@@ -157,17 +157,11 @@ public class Prerequisites implements StepHandler {
             checkIfMilestoneExists(repository, newVersion);
         }
 
-        // List releases for maintenance detection
-        LOG.infof("Listing releases of %s", repository.getName());
-        NavigableSet<ComparableVersion> releases = new TreeSet<>();
-        releases.addAll(repository.listReleases().toList().stream()
-                .map(t -> t.getName())
-                .map(n -> new ComparableVersion(n))
-                .collect(Collectors.toList()));
-
-        releases = releases.descendingSet();
-
-        boolean maintenance = isMaintenance(branch, releases);
+        // Maintenance detection is based on the tags and not on the GitHub releases:
+        // GitHub releases stay drafts until late in the release process (and drafts might not be visible to our token)
+        // so a newer branch whose release is in progress would not be taken into account.
+        boolean maintenance = isMaintenance(branch, tags);
+        LOG.infof("Maintenance release: %s", maintenance);
 
         // Write work files
         new File("work/").mkdirs();
@@ -293,12 +287,21 @@ public class Prerequisites implements StepHandler {
         }
     }
 
-    private static boolean isMaintenance(String branch, NavigableSet<ComparableVersion> releases) {
+    /**
+     * @param branch the branch we are releasing from
+     * @param tags the tags of the Core repository, sorted in descending order
+     * @return whether the release is a maintenance release, i.e. a newer branch has already been released (or is being
+     *         released) as final
+     */
+    static boolean isMaintenance(String branch, NavigableSet<ComparableVersion> tags) {
         if (Branches.isMain(branch)) {
             return false;
         }
 
-        return new ComparableVersion(getCurrentStableBranch(releases)).compareTo(new ComparableVersion(branch)) > 0;
+        String currentStableBranch = getCurrentStableBranch(tags);
+        LOG.infof("Current stable branch: %s", currentStableBranch);
+
+        return new ComparableVersion(currentStableBranch).compareTo(new ComparableVersion(branch)) > 0;
     }
 
     private static String getCurrentStableBranch(NavigableSet<ComparableVersion> tags) {

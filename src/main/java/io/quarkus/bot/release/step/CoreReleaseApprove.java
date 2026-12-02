@@ -53,7 +53,15 @@ public class CoreReleaseApprove implements StepHandler {
             comment.append("- This is a `LTS` release.\n");
         }
         if (releaseInformation.isMaintenance()) {
-            comment.append("- This is a `maintenance` release.\n");
+            comment.append("- This is a `maintenance` release: a newer branch has already been released, "
+                    + "this release will not be marked as the latest release and won't update the default versions "
+                    + "(quickstarts and documentation `main` branches, JBang catalog, CLI packages).\n");
+        } else if (!releaseInformation.isFinal()) {
+            comment.append("- This is **NOT** a `maintenance` release.\n");
+        } else {
+            comment.append("- This is **NOT** a `maintenance` release: this release will be marked as the latest release "
+                    + "and will update the default versions "
+                    + "(quickstarts and documentation `main` branches, JBang catalog, CLI packages).\n");
         }
         if (releaseInformation.isEmergency()) {
             comment.append("- This is an `emergency` release:\n");
