@@ -21,12 +21,10 @@ public class ReleaseInformation {
 
     private String version;
     private boolean firstFinal;
-    private boolean maintenance;
 
     @JsonCreator
     public ReleaseInformation(String version, String branch, String originBranch, String qualifier, boolean emergency,
-            String emergencyReleaseCoreBranch, String emergencyReleasePlatformBranch, boolean firstFinal,
-            boolean maintenance) {
+            String emergencyReleaseCoreBranch, String emergencyReleasePlatformBranch, boolean firstFinal) {
         checkConsistency(branch, qualifier, emergency, emergencyReleaseCoreBranch, emergencyReleasePlatformBranch);
 
         this.version = version;
@@ -37,7 +35,6 @@ public class ReleaseInformation {
         this.emergencyReleaseCoreBranch = emergencyReleaseCoreBranch;
         this.emergencyReleasePlatformBranch = emergencyReleasePlatformBranch;
         this.firstFinal = firstFinal;
-        this.maintenance = maintenance;
     }
 
     public String getVersion() {
@@ -88,20 +85,9 @@ public class ReleaseInformation {
         return qualifier;
     }
 
-    /**
-     * @return whether it's a maintenance release, meaning this release is for a branch that is older than the latest
-     *         branch for which we have a final release.
-     *         For instance, if the latest branch for which we have a final release is 3.17 (we released 3.17.0 Platform), 3.16
-     *         is considered a maintenance branch, together will all previous branches).
-     */
-    public boolean isMaintenance() {
-        return maintenance;
-    }
-
-    public void setVersion(String version, boolean firstFinal, boolean maintenance) {
+    public void setVersion(String version, boolean firstFinal) {
         this.version = version;
         this.firstFinal = firstFinal;
-        this.maintenance = maintenance;
 
         if (firstFinal && emergency) {
             throw new IllegalStateException("An emergency release may not be the first final release of a branch");
@@ -266,8 +252,7 @@ public class ReleaseInformation {
                 && Objects.equals(emergencyReleaseCoreBranch, other.emergencyReleaseCoreBranch)
                 && Objects.equals(emergencyReleasePlatformBranch, other.emergencyReleasePlatformBranch)
                 && Objects.equals(qualifier, other.qualifier)
-                && firstFinal == other.firstFinal
-                && maintenance == other.maintenance;
+                && firstFinal == other.firstFinal;
     }
 
     @Override
@@ -276,7 +261,7 @@ public class ReleaseInformation {
                 + ", qualifier=" + qualifier + ", emergency=" + emergency
                 + ", emergencyReleaseCoreBranch=" + emergencyReleaseCoreBranch
                 + ", emergencyReleasePlatformBranch=" + emergencyReleasePlatformBranch
-                + ", firstFinal=" + firstFinal + ", maintenance=" + maintenance
+                + ", firstFinal=" + firstFinal
                 + "]";
     }
 }

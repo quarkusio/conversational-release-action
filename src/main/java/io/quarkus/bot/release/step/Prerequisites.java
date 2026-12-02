@@ -157,18 +157,6 @@ public class Prerequisites implements StepHandler {
             checkIfMilestoneExists(repository, newVersion);
         }
 
-        // List releases for maintenance detection
-        LOG.infof("Listing releases of %s", repository.getName());
-        NavigableSet<ComparableVersion> releases = new TreeSet<>();
-        releases.addAll(repository.listReleases().toList().stream()
-                .map(t -> t.getName())
-                .map(n -> new ComparableVersion(n))
-                .collect(Collectors.toList()));
-
-        releases = releases.descendingSet();
-
-        boolean maintenance = isMaintenance(branch, releases);
-
         // Write work files
         new File("work/").mkdirs();
 
@@ -196,11 +184,6 @@ public class Prerequisites implements StepHandler {
             new File("work/micro").createNewFile();
         }
 
-        if (maintenance) {
-            LOG.info("Releasing a maintenance release");
-            new File("work/maintenance").createNewFile();
-        }
-
         if (lts) {
             LOG.info("Releasing a LTS release");
             new File("work/lts").createNewFile();
@@ -215,7 +198,7 @@ public class Prerequisites implements StepHandler {
                 (Versions.isFirstMicroMaintenanceRelease(newVersion)
                         && repository.getReleaseByTagName(Versions.getDot0(newVersion)) == null);
 
-        releaseInformation.setVersion(newVersion, firstFinal, maintenance);
+        releaseInformation.setVersion(newVersion, firstFinal);
 
         issues.appendReleaseInformation(updatedIssueBody, releaseInformation);
 
@@ -292,24 +275,4 @@ public class Prerequisites implements StepHandler {
             }
         }
     }
-
-    private static boolean isMaintenance(String branch, NavigableSet<ComparableVersion> releases) {
-        if (Branches.isMain(branch)) {
-            return false;
-        }
-
-        return new ComparableVersion(getCurrentStableBranch(releases)).compareTo(new ComparableVersion(branch)) > 0;
-    }
-
-    private static String getCurrentStableBranch(NavigableSet<ComparableVersion> tags) {
-        for (ComparableVersion candidate : tags) {
-            String[] segments = candidate.toString().split("\\.");
-            if (segments.length == 3) {
-                return segments[0] + "." + segments[1];
-            }
-        }
-
-        throw new StepExecutionException("Unable to find the current stable branch", true);
-    }
-
 }

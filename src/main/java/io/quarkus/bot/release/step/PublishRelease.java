@@ -2,6 +2,7 @@ package io.quarkus.bot.release.step;
 
 import java.io.IOException;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 import org.kohsuke.github.GHIssue;
@@ -15,6 +16,7 @@ import io.quarkiverse.githubaction.Context;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.bot.release.ReleaseInformation;
 import io.quarkus.bot.release.ReleaseStatus;
+import io.quarkus.bot.release.util.Maintenance;
 import io.quarkus.bot.release.util.Repositories;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
 import io.quarkus.bot.release.util.Versions;
@@ -22,6 +24,9 @@ import io.quarkus.bot.release.util.Versions;
 @Singleton
 @Unremovable
 public class PublishRelease implements StepHandler {
+
+    @Inject
+    Maintenance maintenance;
 
     @Override
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
@@ -46,8 +51,8 @@ public class PublishRelease implements StepHandler {
 
         // GitHub doesn't keep the makeLatest value defined when creating a draft release
         // and makes the release the latest one by default when publishing it so we have to be explicit
-        MakeLatest makeLatest = !releaseInformation.isFinal() || releaseInformation.isMaintenance() ? MakeLatest.FALSE
-                : MakeLatest.TRUE;
+        MakeLatest makeLatest = !releaseInformation.isFinal()
+                || maintenance.isMaintenance(quarkusBotGitHub, releaseInformation) ? MakeLatest.FALSE : MakeLatest.TRUE;
         publishRelease(commands, release, makeLatest);
 
         return StepResult.success();

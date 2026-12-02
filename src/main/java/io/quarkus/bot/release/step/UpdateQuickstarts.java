@@ -15,6 +15,7 @@ import io.quarkus.arc.Unremovable;
 import io.quarkus.bot.release.ReleaseInformation;
 import io.quarkus.bot.release.ReleaseStatus;
 import io.quarkus.bot.release.util.Branches;
+import io.quarkus.bot.release.util.Maintenance;
 import io.quarkus.bot.release.util.Processes;
 import io.quarkus.bot.release.util.ScriptOptions;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
@@ -26,10 +27,26 @@ public class UpdateQuickstarts implements StepHandler {
     @Inject
     Processes processes;
 
+    @Inject
+    Maintenance maintenance;
+
     @Override
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
             ReleaseStatus releaseStatus, GHIssue issue, UpdatedIssueBody updatedIssueBody)
             throws IOException, InterruptedException {
+        boolean isMaintenance = maintenance.isMaintenance(quarkusBotGitHub, releaseInformation);
+
+        StepResult stepResult = updateQuickstarts(releaseInformation, isMaintenance);
+
+        // we record the maintenance status we used as UpdateQuickstartsAdditionalSyncVersionBranch has to be consistent with it
+        return new StepResult(stepResult.exitCode(),
+                Maintenance.recordedAs(Maintenance.QUICKSTARTS_MAINTENANCE_PROPERTY, isMaintenance));
+    }
+
+    private StepResult updateQuickstarts(ReleaseInformation releaseInformation, boolean isMaintenance)
+            throws IOException, InterruptedException {
+        String maintenanceOption = ScriptOptions.maintenance(isMaintenance);
+
         if (releaseInformation.isCR()) {
             if (releaseInformation.isFirstCR()) {
                 // first CR is specific, we want to create the branch and get the new developments from the development branch
@@ -44,23 +61,24 @@ public class UpdateQuickstarts implements StepHandler {
                 }
 
                 return StepResult.of(
-                        processes.execute(List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                        processes.execute(List.of("./update-quickstarts.sh", maintenanceOption,
                                 releaseInformation.getBranch(), originBranch)));
             } else {
                 return StepResult.of(processes.execute(
-                        List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                        List.of("./update-quickstarts.sh", maintenanceOption,
                                 releaseInformation.getBranch(), releaseInformation.getBranch())));
             }
         } else if (releaseInformation.isFinal()) {
             if (releaseInformation.isFirstFinal()) {
                 return StepResult.of(
-                        processes.execute(List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation),
+                        processes.execute(List.of("./update-quickstarts.sh", maintenanceOption,
                                 Branches.MAIN, releaseInformation.getBranch())));
             } else {
-                String branch = releaseInformation.isMaintenance() ? releaseInformation.getBranch() : Branches.MAIN;
+                // for maintenance releases, we update the version branch, otherwise we update main
+                String branch = isMaintenance ? releaseInformation.getBranch() : Branches.MAIN;
 
                 return StepResult.of(processes.execute(
-                        List.of("./update-quickstarts.sh", ScriptOptions.maintenance(releaseInformation), branch, branch)));
+                        List.of("./update-quickstarts.sh", maintenanceOption, branch, branch)));
             }
         }
 

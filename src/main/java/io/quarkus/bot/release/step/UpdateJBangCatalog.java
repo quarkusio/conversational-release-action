@@ -14,6 +14,7 @@ import io.quarkiverse.githubaction.Context;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.bot.release.ReleaseInformation;
 import io.quarkus.bot.release.ReleaseStatus;
+import io.quarkus.bot.release.util.Maintenance;
 import io.quarkus.bot.release.util.Processes;
 import io.quarkus.bot.release.util.ScriptOptions;
 import io.quarkus.bot.release.util.UpdatedIssueBody;
@@ -25,12 +26,16 @@ public class UpdateJBangCatalog implements StepHandler {
     @Inject
     Processes processes;
 
+    @Inject
+    Maintenance maintenance;
+
     @Override
     public StepResult run(Context context, Commands commands, GitHub quarkusBotGitHub, ReleaseInformation releaseInformation,
             ReleaseStatus releaseStatus, GHIssue issue, UpdatedIssueBody updatedIssueBody)
             throws IOException, InterruptedException {
         return StepResult
-                .of(processes.execute(List.of("./update-jbang-catalog.sh", ScriptOptions.maintenance(releaseInformation))));
+                .of(processes.execute(List.of("./update-jbang-catalog.sh",
+                        ScriptOptions.maintenance(maintenance.isMaintenance(quarkusBotGitHub, releaseInformation)))));
     }
 
 }

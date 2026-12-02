@@ -39,7 +39,7 @@ public class IssuesTest {
 
         assertThat(issues.extractReleaseInformationFromForm(description))
                 .isEqualTo(
-                        new ReleaseInformation(null, "3.6", Branches.BRANCH_3_X, null, false, null, null, false, false));
+                        new ReleaseInformation(null, "3.6", Branches.BRANCH_3_X, null, false, null, null, false));
 
         description = """
                 ### Branch
@@ -56,7 +56,7 @@ public class IssuesTest {
                 """;
 
         assertThat(issues.extractReleaseInformationFromForm(description))
-                .isEqualTo(new ReleaseInformation(null, "4.0", Branches.MAIN, "CR1", false, null, null, false, false));
+                .isEqualTo(new ReleaseInformation(null, "4.0", Branches.MAIN, "CR1", false, null, null, false));
 
         description = """
                 ### Branch
@@ -73,7 +73,7 @@ public class IssuesTest {
                 """;
 
         assertThat(issues.extractReleaseInformationFromForm(description))
-                .isEqualTo(new ReleaseInformation(null, "main", "3.14", "CR1", false, null, null, false, false));
+                .isEqualTo(new ReleaseInformation(null, "main", "3.14", "CR1", false, null, null, false));
 
         description = """
                 ### Branch
@@ -99,7 +99,7 @@ public class IssuesTest {
 
         assertThat(issues.extractReleaseInformationFromForm(description))
                 .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, "3.20.1-emergency-1", null,
-                        false, false));
+                        false));
 
         description = """
                 ### Branch
@@ -124,8 +124,7 @@ public class IssuesTest {
                 """;
 
         assertThat(issues.extractReleaseInformationFromForm(description))
-                .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, null, null, false,
-                        false));
+                .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, null, null, false));
 
         description = """
                 ### Branch
@@ -155,7 +154,7 @@ public class IssuesTest {
 
         assertThat(issues.extractReleaseInformationFromForm(description))
                 .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, "3.20.1-emergency-1",
-                        "3.20.1-platform-emergency-1", false, false));
+                        "3.20.1-platform-emergency-1", false));
 
         description = """
                 ### Branch
@@ -184,8 +183,7 @@ public class IssuesTest {
                 """;
 
         assertThat(issues.extractReleaseInformationFromForm(description))
-                .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, null, null, false,
-                        false));
+                .isEqualTo(new ReleaseInformation(null, "3.20", Branches.BRANCH_3_X, null, true, null, null, false));
 
         assertThrows(IllegalStateException.class, () -> issues.extractReleaseInformationFromForm("foobar"));
 
@@ -303,13 +301,13 @@ public class IssuesTest {
                 currentStep: "CORE_RELEASE_APPROVE"
                 currentStepStatus: "STARTED"
                 workflowRunId: 123
-                -->"""))).isEqualTo(new ReleaseInformation(null, "4.0", null, "CR1", false, null, null, false, false));
+                -->"""))).isEqualTo(new ReleaseInformation(null, "4.0", null, "CR1", false, null, null, false));
     }
 
     @Test
     void testAppendReleaseInformation() {
         assertThat(issues.appendReleaseInformation(new UpdatedIssueBody(""),
-                new ReleaseInformation(null, "3.6", Branches.MAIN, null, false, null, null, false, false))).isEqualTo("""
+                new ReleaseInformation(null, "3.6", Branches.MAIN, null, false, null, null, false))).isEqualTo("""
 
 
                         <!-- quarkus-release/release-information:
@@ -322,7 +320,6 @@ public class IssuesTest {
                         emergencyReleaseCoreBranch: null
                         emergencyReleasePlatformBranch: null
                         firstFinal: false
-                        maintenance: false
                         -->""");
 
         assertThat(issues.appendReleaseInformation(new UpdatedIssueBody("""
@@ -336,8 +333,7 @@ public class IssuesTest {
                 emergency: false
                 emergencyReleaseCoreBranch: null
                 firstFinal: false
-                maintenance: false
-                -->"""), new ReleaseInformation("3.7.1", "3.7", Branches.MAIN, "CR1", false, null, null, false, false)))
+                -->"""), new ReleaseInformation("3.7.1", "3.7", Branches.MAIN, "CR1", false, null, null, false)))
                 .isEqualTo("""
                         This is a comment.
 
@@ -351,15 +347,13 @@ public class IssuesTest {
                         emergencyReleaseCoreBranch: null
                         emergencyReleasePlatformBranch: null
                         firstFinal: false
-                        maintenance: false
                         -->""");
     }
 
     @Test
     void testAppendReleaseInformationEmergencyRelease() {
         assertThat(issues.appendReleaseInformation(new UpdatedIssueBody(""),
-                new ReleaseInformation(null, "3.20", Branches.MAIN, null, true, "3.20.1-emergency-1", null, false,
-                        false)))
+                new ReleaseInformation(null, "3.20", Branches.MAIN, null, true, "3.20.1-emergency-1", null, false)))
                 .isEqualTo("""
 
 
@@ -373,7 +367,6 @@ public class IssuesTest {
                         emergencyReleaseCoreBranch: "3.20.1-emergency-1"
                         emergencyReleasePlatformBranch: null
                         firstFinal: false
-                        maintenance: false
                         -->""");
 
         assertThat(issues.appendReleaseInformation(new UpdatedIssueBody("""
@@ -387,8 +380,7 @@ public class IssuesTest {
                 emergency: true
                 emergencyReleaseCoreBranch: "3.20.1-emergency-1"
                 firstFinal: false
-                maintenance: false
-                -->"""), new ReleaseInformation("3.21.1", "3.21", Branches.MAIN, "CR1", false, null, null, false, false)))
+                -->"""), new ReleaseInformation("3.21.1", "3.21", Branches.MAIN, "CR1", false, null, null, false)))
                 .isEqualTo("""
                         This is a comment.
 
@@ -402,12 +394,13 @@ public class IssuesTest {
                         emergencyReleaseCoreBranch: null
                         emergencyReleasePlatformBranch: null
                         firstFinal: false
-                        maintenance: false
                         -->""");
     }
 
     @Test
     void testExtractReleaseInformation() {
+        // the maintenance status used to be stored in the release information:
+        // we make sure the issues created at that time can still be parsed
         assertThat(issues.extractReleaseInformation(new UpdatedIssueBody("""
                 This is a comment.
 
@@ -428,7 +421,7 @@ public class IssuesTest {
                 currentStepStatus: "STARTED"
                 workflowRunId: 123
                 -->""")))
-                .isEqualTo(new ReleaseInformation(null, "4.0", Branches.MAIN, "CR1", false, null, null, true, true));
+                .isEqualTo(new ReleaseInformation(null, "4.0", Branches.MAIN, "CR1", false, null, null, true));
 
         assertThat(issues.extractReleaseInformation(new UpdatedIssueBody("""
                 This is a comment.
@@ -441,7 +434,6 @@ public class IssuesTest {
                 qualifier: CR1
                 emergency: false
                 firstFinal: false
-                maintenance: false
                 -->
 
                 <!-- quarkus-release/release-status:
@@ -450,7 +442,7 @@ public class IssuesTest {
                 currentStepStatus: "STARTED"
                 workflowRunId: 123
                 -->""")))
-                .isEqualTo(new ReleaseInformation("4.0.0.CR1", "4.0", "3.99", "CR1", false, null, null, false, false));
+                .isEqualTo(new ReleaseInformation("4.0.0.CR1", "4.0", "3.99", "CR1", false, null, null, false));
     }
 
     @Test
@@ -527,13 +519,12 @@ public class IssuesTest {
 
     @Test
     void testAppendProgress() {
-        ReleaseInformation incomplete = new ReleaseInformation(null, "3.6", Branches.MAIN, null, false, null, null, false,
-                false);
+        ReleaseInformation incomplete = new ReleaseInformation(null, "3.6", Branches.MAIN, null, false, null, null, false);
         assertThat(issues.appendProgress(new UpdatedIssueBody("Body"), incomplete,
                 new ReleaseStatus(Status.STARTED, Step.PREREQUISITES, StepStatus.STARTED, 123L))).isEqualTo("Body");
 
         ReleaseInformation releaseInformation = new ReleaseInformation("3.6.0.CR1", "3.6", Branches.MAIN, "CR1", false, null,
-                null, false, false);
+                null, false);
 
         UpdatedIssueBody updatedIssueBody = new UpdatedIssueBody("Body");
         String body = issues.appendProgress(updatedIssueBody, releaseInformation,
