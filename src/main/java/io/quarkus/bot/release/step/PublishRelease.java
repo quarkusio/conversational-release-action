@@ -64,7 +64,8 @@ public class PublishRelease implements StepHandler {
             return;
         }
 
-        release.update().draft(false).makeLatest(makeLatest).update();
+        // GitHub drops the tag of a draft release when it is updated without the tag so we have to pass it again
+        release.update().tag(release.getTagName()).draft(false).makeLatest(makeLatest).update();
     }
 
     /**
