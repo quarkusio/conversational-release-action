@@ -1,9 +1,13 @@
 package io.quarkus.bot.release.step;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import io.quarkus.bot.release.error.StepExecutionException;
 
 public class PrerequisitesTest {
 
@@ -28,6 +32,12 @@ public class PrerequisitesTest {
             "3.20.2, false, true, '', 3.20.2.1",
             // Emergency release (prior emergency)
             "3.20.2.1, false, true, '', 3.20.2.2",
+            // Emergency release for a non-LTS branch
+            "3.36.1, true, true, '', 3.36.1.1",
+            // Emergency release on top of the .0
+            "3.36.0, true, true, '', 3.36.0.1",
+            // Bugfix bump after an emergency release
+            "3.36.1.1, true, false, '', 3.36.2",
             // Final qualifier handling
             "3.39.0.Final, true, false, '', 3.39.1.Final",
     })
@@ -36,5 +46,12 @@ public class PrerequisitesTest {
         assertThat(Prerequisites.computeNewVersion(previousVersion, micro, emergency, qualifier))
                 .as("previousVersion=%s, micro=%s, emergency=%s, qualifier=%s", previousVersion, micro, emergency, qualifier)
                 .isEqualTo(expectedVersion);
+    }
+
+    @Test
+    public void testEmergencyReleaseOnTopOfPreview() {
+        assertThatThrownBy(() -> Prerequisites.computeNewVersion("3.37.0.CR1", true, true, ""))
+                .isInstanceOf(StepExecutionException.class)
+                .hasMessageContaining("emergency releases are only supported on top of a final release");
     }
 }

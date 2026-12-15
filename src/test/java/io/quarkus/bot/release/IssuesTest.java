@@ -187,7 +187,7 @@ public class IssuesTest {
 
         assertThrows(IllegalStateException.class, () -> issues.extractReleaseInformationFromForm("foobar"));
 
-        final String invalidEmergencyVersionNonLts = """
+        final String emergencyVersionNonLts = """
                 ### Branch
 
                 3.17
@@ -205,9 +205,30 @@ public class IssuesTest {
                 - [x] This release is an emergency release.
                 """;
 
-        assertThatThrownBy(() -> issues.extractReleaseInformationFromForm(invalidEmergencyVersionNonLts))
+        assertThat(issues.extractReleaseInformationFromForm(emergencyVersionNonLts))
+                .isEqualTo(new ReleaseInformation(null, "3.17", Branches.BRANCH_3_X, null, true, null, null, false));
+
+        final String invalidEmergencyVersionMain = """
+                ### Branch
+
+                main
+
+                ### Origin branch
+
+                _No response_
+
+                ### Qualifier
+
+                _No response_
+
+                ### Emergency release
+
+                - [x] This release is an emergency release.
+                """;
+
+        assertThatThrownBy(() -> issues.extractReleaseInformationFromForm(invalidEmergencyVersionMain))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Emergency releases are only supported for LTS branches with regular release cadence.");
+                .hasMessage("Emergency releases are not supported for the main branch.");
 
         final String invalidEmergencyVersionQualifier = """
                 ### Branch
