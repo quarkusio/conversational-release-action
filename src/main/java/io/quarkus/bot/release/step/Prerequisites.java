@@ -198,6 +198,13 @@ public class Prerequisites implements StepHandler {
                 (Versions.isFirstMicroMaintenanceRelease(newVersion)
                         && repository.getReleaseByTagName(Versions.getDot0(newVersion)) == null);
 
+        if (emergency && firstFinal) {
+            throw new StepExecutionException("An emergency release may not be the first final release of branch " + branch,
+                    true,
+                    "`" + newVersion + "` would be the first final release of the `" + branch
+                            + "` branch. Release a regular micro release instead.");
+        }
+
         releaseInformation.setVersion(newVersion, firstFinal);
 
         issues.appendReleaseInformation(updatedIssueBody, releaseInformation);
@@ -230,6 +237,12 @@ public class Prerequisites implements StepHandler {
         String newVersion;
         if (emergency) {
             if (segments.length >= 4) {
+                if (!DIGITS_PATTERN.matcher(segments[3]).matches()) {
+                    throw new StepExecutionException(
+                            "Unable to release an emergency release on top of " + previousVersion
+                                    + ": emergency releases are only supported on top of a final release",
+                            true);
+                }
                 newVersion = segments[0] + "." + segments[1] + "." + segments[2] + "."
                         + (Integer.parseInt(segments[3]) + 1);
             } else {

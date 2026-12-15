@@ -156,8 +156,8 @@ public class ReleaseInformation {
     }
 
     /**
-     * @return whether this is an emergency release (e.g. 3.17.7.1). Emergency releases are only used for LTS branches with
-     *         regular release cadence.
+     * @return whether this is an emergency release (e.g. 3.20.2.1). Emergency releases may be released for any version
+     *         branch, LTS or not, but not for main.
      */
     public boolean isEmergency() {
         return emergency;
@@ -213,9 +213,8 @@ public class ReleaseInformation {
     private static void checkConsistency(String branch, String qualifier, boolean emergency,
             String emergencyReleaseCoreBranch, String emergencyReleasePlatformBranch) {
         if (emergency) {
-            if (!Branches.isLtsBranchWithRegularReleaseCadence(branch)) {
-                throw new IllegalStateException(
-                        "Emergency releases are only supported for LTS branches with regular release cadence.");
+            if (Branches.isMain(branch)) {
+                throw new IllegalStateException("Emergency releases are not supported for the main branch.");
             }
             if (qualifier != null) {
                 throw new IllegalStateException("An emergency release may not have a qualifier");

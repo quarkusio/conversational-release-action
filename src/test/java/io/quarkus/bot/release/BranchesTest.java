@@ -102,6 +102,17 @@ public class BranchesTest {
     }
 
     @Test
+    void testEmergencyReleaseNonLts() {
+        ReleaseInformation releaseInformation = new ReleaseInformation("3.36.1.1", "3.36", Branches.BRANCH_3_X, null, true,
+                null, null, false);
+
+        assertThat(Branches.getCoreReleaseBranch(releaseInformation)).isEqualTo("3.36");
+        assertThat(Branches.getPlatformPreparationBranch(releaseInformation)).isEqualTo("3.36");
+        assertThat(Branches.getPlatformReleaseBranch(releaseInformation)).isEqualTo("3.36");
+        assertThat(releaseInformation.requiresPlatformMemberWaitingPeriod()).isFalse();
+    }
+
+    @Test
     void testGetDefaultOriginBranch() {
         assertThat(Branches.getDefaultOriginBranch("3.6")).isEqualTo(Branches.BRANCH_3_X);
         assertThat(Branches.getDefaultOriginBranch("3.20")).isEqualTo(Branches.BRANCH_3_X);
